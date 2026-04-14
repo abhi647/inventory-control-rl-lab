@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inventory Control Live Simulation</title>
+  <style>
+    :root {
+      --bg: #f3f3f1;
+      --paper: #ffffff;
+      --line: #cfcfc9;
+      --line-strong: #9f9f97;
+      --ink: #111111;
+      --muted: #505050;
+      --blue: #1f4e79;
+      --orange: #a33b00;
+      --soft: #f8f8f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "STIXGeneral", "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .page {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-kicker {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 16px 20px;
+      margin-bottom: 14px;
+    }
+
+    .hero-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      line-height: 1.05;
+      margin-bottom: 4px;
+    }
+
+    .hero p {
+      max-width: 920px;
+      font-size: 15px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    .hero-status {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      padding: 8px 12px;
+      min-width: 220px;
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .control-dock {
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .control-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 14px;
+      align-items: end;
+    }
+
+    .control-field {
+      display: grid;
+      gap: 4px;
+      font-size: 14px;
+      flex: 0 0 auto;
+    }
+
+    .field-sm {
+      width: 120px;
+    }
+
+    .field-md {
+      width: 170px;
+    }
+
+    .field-label {
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    input, select, button {
+      font: inherit;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      padding: 7px 8px;
+      min-height: 39px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(88px, 1fr));
+      gap: 8px;
+      flex: 0 0 auto;
+      min-width: 300px;
+    }
+
+    .dock-status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+      padding-top: 10px;
+      margin-top: 2px;
+      border-top: 1px solid var(--line);
+      align-items: center;
+      justify-content: space-between;
+      min-height: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .dock-status-text {
+      display: grid;
+      gap: 6px;
+    }
+
+    .error {
+      color: #8b0000;
+    }
+
+    .ribbon {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ribbon-card {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 10px 12px;
+      min-height: 88px;
+    }
+
+    .ribbon-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .ribbon-value {
+      font-size: 30px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(320px, 0.9fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .charts-panel {
+      padding: 14px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .chart-card {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: var(--soft);
+    }
+
+    .chart-card h3 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .chart-note {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .chart-frame {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 6px;
+      min-height: 355px;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--paper);
+    }
+
+    .side-column {
+      display: grid;
+      gap: 14px;
+    }
+
+    .side-panel {
+      padding: 14px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      padding: 10px 12px;
+      min-height: 88px;
+    }
+
+    .metric-name {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 10px;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .summary-item {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .note-list {
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .history-panel {
+      padding: 14px;
+    }
+
+    .history-wrap {
+      max-height: 420px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #d9d9d5;
+      padding: 6px 8px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f0f0ed;
+      z-index: 1;
+    }
+
+    @media (max-width: 1200px) {
+      .workspace,
+      .charts-grid,
+      .ribbon {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 12px;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row {
+        grid-template-columns: 1fr;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .control-field,
+      .field-sm,
+      .field-md {
+        width: 100%;
+      }
+
+      .hero-row {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="panel hero">
+      <div class="hero-row">
+        <div>
+          <h1>Inventory Control Live Simulation</h1>
+          <p>
+            Live view of the actual supply-chain environment and trained PPO agent. Reset a seeded episode,
+            switch between trained, baseline, and manual policies, and inspect how inventory, demand, and reward respond over time.
+          </p>
+        </div>
+        <div class="hero-status" id="hero-status">Awaiting state</div>
+      </div>
+    </section>
+
+    <section class="panel control-dock">
+      <div class="panel-header">
+        <h2>Control Dock</h2>
+        <div class="panel-kicker">Experiment setup</div>
+      </div>
+      <div class="control-grid">
+        <div class="control-field field-sm">
+          <div class="field-label">Seed</div>
+          <input id="seed-input" type="number" value="7" />
+        </div>
+        <div class="control-field field-sm">
+          <div class="field-label">Max steps</div>
+          <input id="steps-input" type="number" value="60" min="1" />
+        </div>
+        <div class="control-field field-md">
+          <div class="field-label">Policy</div>
+          <select id="policy-select">
+            <option value="trained">trained</option>
+            <option value="baseline">baseline</option>
+            <option value="manual">manual</option>
+          </select>
+        </div>
+        <div class="control-field field-md">
+          <div class="field-label">Manual order</div>
+          <input id="manual-order-input" type="number" value="30" min="0" max="100" />
+        </div>
+        <div class="button-row">
+          <button id="reset-button">Reset</button>
+          <button id="step-button">Step</button>
+          <button id="run-button">Run</button>
+        </div>
+        <div class="dock-status">
+          <div class="dock-status-text">
+            <div id="status-line"></div>
+            <div class="error" id="error-line"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ribbon" id="status-strip"></section>
+
+    <section class="workspace">
+      <section class="panel charts-panel">
+        <div class="panel-header">
+          <h2>Simulation Traces</h2>
+          <div class="panel-kicker" id="state-kicker">Current episode</div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Inventory and Demand</h3>
+            <div class="chart-note">Warehouse stock, market demand, and executed orders across the active episode.</div>
+            <div class="chart-frame" id="inventory-chart"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Reward Trajectory</h3>
+            <div class="chart-note">Immediate reward and cumulative reward as the policy steps through the environment.</div>
+            <div class="chart-frame" id="reward-chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="side-column">
+        <section class="panel side-panel">
+          <div class="panel-header">
+            <h2>State Snapshot</h2>
+            <div class="panel-kicker">Latest values</div>
+          </div>
+          <div class="metrics-grid" id="state-grid"></div>
+        </section>
+
+        <section class="panel side-panel">
+          <div class="panel-header">
+            <h2>Episode Summary</h2>
+            <div class="panel-kicker">Aggregate</div>
+          </div>
+          <div class="summary-list" id="summary-line"></div>
+        </section>
+
+        <section class="panel side-panel">
+          <div class="panel-header">
+            <h2>Reading Guide</h2>
+            <div class="panel-kicker">Interpretation</div>
+          </div>
+          <div class="note-list">
+            <p><strong>Factory</strong> is upstream supply available to fulfill replenishment decisions.</p>
+            <p><strong>Warehouse</strong> is the customer-facing stock buffer.</p>
+            <p><strong>Demand</strong> is the market pull observed at each simulated step.</p>
+            <p><strong>Reward</strong> combines revenue, holding cost, and stockout penalties.</p>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="panel-header">
+        <h2>Step History</h2>
+        <div class="panel-kicker">Latest 20 rows</div>
+      </div>
+      <div class="history-wrap">
+        <table id="history-table"></table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const seedInput = document.getElementById("seed-input");
+    const stepsInput = document.getElementById("steps-input");
+    const policySelect = document.getElementById("policy-select");
+    const manualOrderInput = document.getElementById("manual-order-input");
+    const resetButton = document.getElementById("reset-button");
+    const stepButton = document.getElementById("step-button");
+    const runButton = document.getElementById("run-button");
+    const statusLine = document.getElementById("status-line");
+    const statusStrip = document.getElementById("status-strip");
+    const heroStatus = document.getElementById("hero-status");
+    const stateKicker = document.getElementById("state-kicker");
+    const errorLine = document.getElementById("error-line");
+    const stateGrid = document.getElementById("state-grid");
+    const summaryLine = document.getElementById("summary-line");
+    const historyTable = document.getElementById("history-table");
+    const inventoryChart = document.getElementById("inventory-chart");
+    const rewardChart = document.getElementById("reward-chart");
+
+    let latestPayload = null;
+    let timer = null;
+
+    async function api(path, payload = null) {
+      const response = await fetch(path, {
+        method: payload ? "POST" : "GET",
+        headers: payload ? { "Content-Type": "application/json" } : {},
+        body: payload ? JSON.stringify(payload) : undefined,
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Request failed");
+      }
+      return data;
+    }
+
+    function format(value) {
+      if (value === null || value === undefined) return "-";
+      return Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function ribbonCard(label, value) {
+      return `
+        <div class="ribbon-card">
+          <div class="ribbon-label">${label}</div>
+          <div class="ribbon-value">${value}</div>
+        </div>
+      `;
+    }
+
+    function metricBox(label, value) {
+      return `
+        <div class="metric-box">
+          <div class="metric-name">${label}</div>
+          <div class="metric-value">${value}</div>
+        </div>
+      `;
+    }
+
+    function renderState(payload) {
+      latestPayload = payload;
+      const state = payload.state;
+      const summary = payload.summary;
+
+      stateKicker.textContent = state.done ? "Episode finished" : "Episode running";
+      heroStatus.textContent = `step ${state.step}/${state.max_steps} • ${state.done ? "done" : "running"}`;
+      statusLine.textContent = `seed=${state.seed}  selected_policy=${policySelect.value}  latest_policy=${state.policy}`;
+
+      statusStrip.innerHTML = [
+        ribbonCard("step", `${state.step}/${state.max_steps}`),
+        ribbonCard("policy", state.policy),
+        ribbonCard("cumulative reward", format(state.cumulative_reward)),
+        ribbonCard("fill rate", `${format(summary.fill_rate)}%`),
+        ribbonCard("warehouse", format(state.warehouse_inventory)),
+        ribbonCard("market demand", format(state.market_demand)),
+      ].join("");
+
+      stateGrid.innerHTML = [
+        metricBox("factory inventory", format(state.factory_inventory)),
+        metricBox("warehouse inventory", format(state.warehouse_inventory)),
+        metricBox("latest reward", format(state.latest_reward)),
+        metricBox("latest revenue", format(state.latest_revenue)),
+        metricBox("units sold", format(state.latest_units_sold)),
+        metricBox("unmet demand", format(state.latest_unmet_demand)),
+      ].join("");
+
+      summaryLine.innerHTML = [
+        `<div class="summary-item"><strong>Total sold:</strong> ${format(summary.total_sold_units)}</div>`,
+        `<div class="summary-item"><strong>Total unmet demand:</strong> ${format(summary.total_unmet_demand)}</div>`,
+        `<div class="summary-item"><strong>Latest policy used:</strong> ${state.policy}</div>`,
+        `<div class="summary-item"><strong>Max order quantity:</strong> ${format(summary.max_order_quantity)}</div>`,
+      ].join("");
+
+      const rows = payload.history.slice(-20).reverse();
+      historyTable.innerHTML = `
+        <thead>
+          <tr>
+            <th>step</th>
+            <th>policy</th>
+            <th>order</th>
+            <th>demand</th>
+            <th>warehouse</th>
+            <th>sold</th>
+            <th>unmet</th>
+            <th>reward</th>
+            <th>cum_reward</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((row) => `
+            <tr>
+              <td>${row.step}</td>
+              <td>${row.policy}</td>
+              <td>${row.executed_order}</td>
+              <td>${row.market_demand}</td>
+              <td>${format(row.warehouse_inventory)}</td>
+              <td>${row.units_sold}</td>
+              <td>${row.unmet_demand}</td>
+              <td>${format(row.reward)}</td>
+              <td>${format(row.cumulative_reward)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+
+      renderCharts(payload.history);
+    }
+
+    function lineChart(seriesDefs, yLabel) {
+      const width = 760;
+      const height = 340;
+      const padL = 48;
+      const padR = 14;
+      const padT = 20;
+      const padB = 34;
+
+      const maxSteps = Math.max(1, ...seriesDefs.flatMap((series) => series.values.map((_, idx) => idx + 1)));
+      const allValues = seriesDefs.flatMap((series) => series.values);
+      const minValue = Math.min(0, ...allValues);
+      const maxValue = Math.max(1, ...allValues);
+      const ySpan = maxValue - minValue || 1;
+      const xSpan = Math.max(1, maxSteps - 1);
+
+      const x = (index) => padL + ((index - 1) / xSpan) * (width - padL - padR);
+      const y = (value) => height - padB - ((value - minValue) / ySpan) * (height - padT - padB);
+
+      const horizontal = Array.from({ length: 5 }, (_, idx) => {
+        const value = minValue + (idx / 4) * ySpan;
+        const ypos = y(value);
+        return `
+          <line x1="${padL}" y1="${ypos}" x2="${width - padR}" y2="${ypos}" stroke="#e3e3de" stroke-width="1" />
+          <text x="${padL - 7}" y="${ypos + 4}" font-size="11" text-anchor="end">${value.toFixed(0)}</text>
+        `;
+      }).join("");
+
+      const verticalCount = Math.min(maxSteps, 8);
+      const vertical = Array.from({ length: verticalCount }, (_, idx) => {
+        const step = 1 + Math.round((idx / Math.max(1, verticalCount - 1)) * (maxSteps - 1));
+        const xpos = x(step);
+        return `
+          <line x1="${xpos}" y1="${padT}" x2="${xpos}" y2="${height - padB}" stroke="#efefeb" stroke-width="1" />
+          <text x="${xpos}" y="${height - 10}" font-size="11" text-anchor="middle">${step}</text>
+        `;
+      }).join("");
+
+      const paths = seriesDefs.map((series) => {
+        if (series.values.length === 0) return "";
+        const path = series.values.map((value, idx) => `${idx === 0 ? "M" : "L"} ${x(idx + 1)} ${y(value)}`).join(" ");
+        return `<path d="${path}" fill="none" stroke="${series.color}" stroke-width="2.2" />`;
+      }).join("");
+
+      const legend = seriesDefs.map((series, idx) => `
+        <g transform="translate(${padL + idx * 170}, ${padT - 6})">
+          <line x1="0" y1="0" x2="24" y2="0" stroke="${series.color}" stroke-width="2.2"></line>
+          <text x="30" y="4" font-size="12">${series.label}</text>
+        </g>
+      `).join("");
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" aria-label="${yLabel}">
+          <rect x="0" y="0" width="${width}" height="${height}" fill="white"></rect>
+          ${horizontal}
+          ${vertical}
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${height - padB}" stroke="black" stroke-width="1" />
+          <line x1="${padL}" y1="${height - padB}" x2="${width - padR}" y2="${height - padB}" stroke="black" stroke-width="1" />
+          ${paths}
+          ${legend}
+          <text x="18" y="${height / 2}" transform="rotate(-90 18 ${height / 2})" font-size="12">${yLabel}</text>
+          <text x="${width / 2}" y="${height - 4}" font-size="12" text-anchor="middle">Step</text>
+        </svg>
+      `;
+    }
+
+    function renderCharts(history) {
+      inventoryChart.innerHTML = lineChart([
+        { label: "warehouse_inventory", color: "#1f4e79", values: history.map((row) => row.warehouse_inventory) },
+        { label: "market_demand", color: "#666666", values: history.map((row) => row.market_demand) },
+        { label: "executed_order", color: "#a33b00", values: history.map((row) => row.executed_order) },
+      ], "Units");
+
+      rewardChart.innerHTML = lineChart([
+        { label: "step_reward", color: "#1f4e79", values: history.map((row) => row.reward) },
+        { label: "cumulative_reward", color: "#a33b00", values: history.map((row) => row.cumulative_reward) },
+      ], "Reward");
+    }
+
+    async function loadState() {
+      try {
+        errorLine.textContent = "";
+        const payload = await api("/api/state");
+        renderState(payload);
+      } catch (error) {
+        errorLine.textContent = error.message;
+      }
+    }
+
+    async function resetSimulation() {
+      try {
+        errorLine.textContent = "";
+        const payload = await api("/api/reset", {
+          seed: Number(seedInput.value),
+          max_steps: Number(stepsInput.value),
+        });
+        renderState(payload);
+      } catch (error) {
+        errorLine.textContent = error.message;
+      }
+    }
+
+    async function stepSimulation() {
+      try {
+        errorLine.textContent = "";
+        const payload = await api("/api/step", {
+          policy: policySelect.value,
+          manual_order: Number(manualOrderInput.value),
+        });
+        renderState(payload);
+        if (payload.state.done && timer) {
+          toggleRun();
+        }
+      } catch (error) {
+        errorLine.textContent = error.message;
+        if (timer) toggleRun();
+      }
+    }
+
+    function toggleRun() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        runButton.textContent = "Run";
+        return;
+      }
+
+      runButton.textContent = "Pause";
+      timer = setInterval(() => {
+        if (latestPayload && latestPayload.state.done) {
+          toggleRun();
+          return;
+        }
+        stepSimulation();
+      }, 700);
+    }
+
+    resetButton.addEventListener("click", resetSimulation);
+    stepButton.addEventListener("click", stepSimulation);
+    runButton.addEventListener("click", toggleRun);
+
+    loadState();
+  </script>
+</body>
+</html>
