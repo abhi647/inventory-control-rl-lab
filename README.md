@@ -163,7 +163,6 @@ Example figure:
 
 - The environment is intentionally small. It is a **didactic lab**, not a production optimization system.
 - The repo includes a trained model so the live simulation works immediately.
-- The package directory still uses the original `inventory_control_environment` name to avoid breaking the verified runtime path.
 - Demand is synthetic and the network structure is single-echelon, so the right interpretation is **replenishment control demo**, not “real supply-chain solution”.
 
 ## What to improve next

@@ -13,7 +13,7 @@ from .simulation_nodes import (
 )
 
 class SupplyChainEnv(gym.Env):
-    """A custom Gymnasium environment for the Inventory Control supply chain simulation."""
+    """A custom Gymnasium environment for the inventory-control simulation."""
     metadata = {"render_modes": ["human"]}
 
     def __init__(self, max_steps=365):
